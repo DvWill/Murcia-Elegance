@@ -76,7 +76,7 @@ function publicFileExists(url) {
   }
 
   // Remove parâmetros de query string e barra inicial do caminho.
-  const cleanUrl = url.split('?')[0].replace(/^\\/+/, '');
+  const cleanUrl = url.split('?')[0].replace(/^\/+/, '');
   
   // Verifica se o arquivo existe no sistema de arquivos.
   return fs.existsSync(path.join(publicDir, cleanUrl));
