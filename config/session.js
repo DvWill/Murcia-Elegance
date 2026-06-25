@@ -1,15 +1,39 @@
-// Configura sessão do Express para autenticação e flash messages.
 const session = require('express-session');
+const pgSession = require('connect-pg-simple')(session);
+const database = require('./database');
 
-module.exports = session({
-  name: 'manvielle.sid', // Nome do cookie de sessão.
-  secret: process.env.SESSION_SECRET || 'troque-este-segredo-em-producao', // Segredo usado para assinar o cookie.
-  resave: false, // Não salva sessão se não houver modificação.
-  saveUninitialized: false, // Não cria sessão para visitantes anônimos automaticamente.
-  cookie: {
-    httpOnly: true, // Cookie não acessível via JavaScript no navegador.
-    sameSite: 'lax', // Mitiga CSRF em navegadores.
-    secure: process.env.NODE_ENV === 'production', // Usa cookie seguro apenas em produção.
-    maxAge: 1000 * 60 * 60 * 2 // Expira em 2 horas.
+const isProduction = process.env.NODE_ENV === 'production';
+
+function createStore() {
+  if (!database.isDatabaseConfigured) {
+    return undefined;
   }
-});
+
+  return new pgSession({
+    pool: database.getPool(),
+    tableName: 'user_sessions',
+    createTableIfMissing: true,
+    pruneSessionInterval: 60 * 60
+  });
+}
+
+const sessionOptions = {
+  name: 'murcia.sid',
+  secret: process.env.SESSION_SECRET || 'troque-este-segredo-em-producao',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isProduction,
+    maxAge: 1000 * 60 * 60 * 2
+  }
+};
+
+const store = createStore();
+
+if (store) {
+  sessionOptions.store = store;
+}
+
+module.exports = session(sessionOptions);

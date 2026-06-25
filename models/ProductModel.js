@@ -10,20 +10,25 @@ const database = require('../config/database');
 const VALID_TYPES = ['Produto', 'Serviço'];
 const VALID_STATUS = ['Ativo', 'Inativo'];
 
-/**
- * Função auxiliar: Normaliza termos de busca removendo caracteres perigosos.
- * Remove espaços em branco e caracteres especiais que podem causar problemas em queries SQL.
- * @param {string} term - Termo a normalizar.
- * @returns {string} - Termo normalizado.
- */
 function normalizeSearchTerm(term = '') {
   return String(term).trim().replace(/[,%]/g, '');
+}
+
+function normalizeLimit(limit) {
+  const parsedLimit = Number(limit);
+
+  if (!Number.isInteger(parsedLimit) || parsedLimit <= 0) {
+    return null;
+  }
+
+  return Math.min(parsedLimit, 100);
 }
 
 class ProductModel {
   static async findAll(filters = {}) {
     const search = normalizeSearchTerm(filters.search);
     const type = filters.type && VALID_TYPES.includes(filters.type) ? filters.type : null;
+    const limit = normalizeLimit(filters.limit);
     const conditions = [];
     const params = [];
 
@@ -50,8 +55,8 @@ class ProductModel {
       order by created_at desc
     `;
 
-    if (filters.limit) {
-      params.push(Number(filters.limit));
+    if (limit) {
+      params.push(limit);
       sql += ` limit $${params.length}`;
     }
 
@@ -104,12 +109,12 @@ class ProductModel {
       [item.name, item.type, item.category, item.description, item.price, item.image_url, item.status, id]
     );
 
-    return result.rows[0];
+    return result.rows[0] || null;
   }
 
   static async delete(id) {
-    await database.query('delete from items where id = $1', [id]);
-    return true;
+    const result = await database.query('delete from items where id = $1', [id]);
+    return result.rowCount > 0;
   }
 
   static async getStats() {
@@ -122,7 +127,12 @@ class ProductModel {
       from items
     `);
 
-    return result.rows[0];
+    return result.rows[0] || {
+      total: 0,
+      products: 0,
+      services: 0,
+      active: 0
+    };
   }
 }
 

@@ -25,12 +25,13 @@ async function main() {
     const schema = await fs.readFile(schemaPath, 'utf8');
 
     // Executa todas as queries SQL para criar tabelas e estruturas.
-    await database.query(schema);
+    await database.query(schema, [], { skipInitialization: true });
     console.log('Schema aplicado com sucesso.');
   } catch (error) {
     console.error('Erro ao aplicar schema:', error.message);
     process.exitCode = 1;
   } finally {
+    
     // Fecha a conexão com o banco.
     await database.closePool();
   }

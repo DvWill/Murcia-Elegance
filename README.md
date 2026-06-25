@@ -246,7 +246,28 @@ Nunca envie o arquivo `.env` para o GitHub.
 
 ## Publicação gratuita
 
-A opção mais simples para este projeto Express é usar **Render** com banco no **Neon**.
+O projeto está preparado para rodar na **Vercel** usando Express em função serverless e banco **Neon PostgreSQL**. A sessão administrativa usa o PostgreSQL quando `DATABASE_URL` está configurada, então o login continua funcionando mesmo quando a Vercel troca a instância da função.
+
+### Deploy na Vercel
+
+1. Suba o projeto para um repositório no GitHub.
+2. Na Vercel, importe o repositório.
+3. Use a pasta que contém `package.json`, `server.js` e `vercel.json` como root do projeto.
+4. Configure as variáveis de ambiente:
+
+```text
+NODE_ENV=production
+DATABASE_URL=...
+SESSION_SECRET=...
+STORE_WHATSAPP_NUMBER=5561995478540
+ADMIN_NAME=Administrador Manvielle
+ADMIN_EMAIL=admin@manvielleelegance.com.br
+ADMIN_PASSWORD=troque-esta-senha
+```
+
+5. Faça o deploy.
+
+Na primeira requisição com `DATABASE_URL`, o sistema aplica `database/schema.sql`, cria as tabelas que faltarem e garante o administrador inicial. Se preferir fazer isso manualmente, execute `npm run db:schema` e `npm run seed` apontando para o mesmo banco.
 
 ### Deploy no Render
 
@@ -272,10 +293,6 @@ STORE_WHATSAPP_NUMBER=5561995478540
 6. Faça o deploy.
 
 O arquivo `render.yaml` já foi incluído como apoio para deploy via Blueprint.
-
-### Observação sobre Vercel e Netlify
-
-Vercel e Netlify funcionam melhor para aplicações frontend ou funções serverless. Como este projeto usa Express com sessão em servidor, o Render é mais direto para apresentação acadêmica.
 
 ## Prints esperados
 

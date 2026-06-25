@@ -7,12 +7,6 @@
 const database = require('../config/database');
 
 class UserModel {
-  /**
-   * Busca um usuário por email.
-   * Retorna também o hash da senha para validação durante login.
-   * @param {string} email - Email do usuário.
-   * @returns {Object|null} - Dados do usuário ou null se não encontrado.
-   */
   static async findByEmail(email) {
     const result = await database.query(
       `
@@ -26,11 +20,6 @@ class UserModel {
     return result.rows[0] || null;
   }
 
-  /**
-   * Busca um usuário por ID.
-   * @param {number} id - ID do usuário.
-   * @returns {Object|null} - Dados do usuário ou null se não encontrado.
-   */
   static async findById(id) {
     const result = await database.query(
       `
@@ -44,11 +33,6 @@ class UserModel {
     return result.rows[0] || null;
   }
 
-  /**
-   * Cria um novo usuário no banco.
-   * @param {Object} user - Objeto com dados: name, email, passwordHash.
-   * @returns {Object} - Dados do usuário criado.
-   */
   static async create(user) {
     const result = await database.query(
       `

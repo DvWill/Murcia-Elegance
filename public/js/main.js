@@ -80,10 +80,6 @@ const publicMenu = document.querySelector('[data-nav-menu]');
 const publicBackdrop = document.querySelector('[data-nav-backdrop]');
 
 if (publicToggle && publicMenu) {
-  /**
-   * Define o estado aberto/fechado do menu mobile.
-   * @param {boolean} isOpen - True para abrir o menu, false para fechar.
-   */
   const setPublicMenuState = (isOpen) => {
     // Alterna a classe is-open no menu e toggle.
     publicMenu.classList.toggle('is-open', isOpen);

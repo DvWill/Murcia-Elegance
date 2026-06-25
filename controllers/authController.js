@@ -13,8 +13,8 @@ function showLogin(req, res) {
 }
 
 async function login(req, res) {
-  const email = req.body.email || '';
-  const password = req.body.password || '';
+  const email = String(req.body.email || '');
+  const password = String(req.body.password || '');
 
   if (!email || !password) {
     // Validação básica de campos obrigatórios.
@@ -50,9 +50,18 @@ async function login(req, res) {
       email: user.email
     };
 
-    return req.session.save(() => {
+    return req.session.save((error) => {
+      if (error) {
+        return res.status(500).render('auth/login', {
+          pageTitle: 'Login administrativo',
+          layout: 'layouts/auth',
+          formData: { email },
+          errorMessage: 'Não foi possível iniciar sua sessão. Tente novamente.'
+        });
+      }
+
       req.flash('success', `Bem-vindo(a), ${user.name}.`);
-      res.redirect('/admin');
+      return res.redirect('/admin');
     });
   } catch (error) {
     // Caso ocorram erros de banco de dados, mostra mensagem genérica.
@@ -68,6 +77,7 @@ async function login(req, res) {
 function logout(req, res) {
   // Destroi a sessão atual e limpa o cookie.
   req.session.destroy(() => {
+    res.clearCookie('murcia.sid');
     res.clearCookie('manvielle.sid');
     res.redirect('/login');
   });

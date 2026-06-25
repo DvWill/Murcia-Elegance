@@ -58,7 +58,7 @@
 
       <div class="form-group">
         <label for="image_url">Imagem opcional</label>
-        <input id="image_url" name="image_url" type="url" value="<%= item.image_url || '' %>" placeholder="/images/products-real/convite-acetato.jpg">
+        <input id="image_url" name="image_url" type="text" value="<%= item.image_url || '' %>" placeholder="/images/products-real/convite-acetato.jpg">
         <% if (errors.image_url) { %><small class="field-error"><%= errors.image_url %></small><% } %>
       </div>
     </div>

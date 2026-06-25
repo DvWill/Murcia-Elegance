@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Catálogo institucional e administrativo MVC para papelaria premium e eventos.",
   "main": "server.js",
+  "engines": {
+    "node": ">=18.18.0"
+  },
   "scripts": {
     "check:images": "node scripts/check-product-images.js",
     "db:schema": "node scripts/schema.js",
@@ -23,6 +26,7 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "connect-flash": "^0.1.1",
+    "connect-pg-simple": "^10.0.0",
     "dotenv": "^17.4.2",
     "ejs": "^6.0.1",
     "express": "^5.2.1",

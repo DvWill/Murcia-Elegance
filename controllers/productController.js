@@ -10,30 +10,32 @@ const ProductModel = require('../models/ProductModel');
 const VALID_TYPES = ['Produto', 'Serviço']; // Tipos válidos de item.
 const VALID_STATUS = ['Ativo', 'Inativo']; // Status válidos para exibir ou ocultar um item.
 
-/**
- * Constrói o objeto item a partir dos dados do formulário.
- * Faz trim, converte preço para número, trata URLs vazias como null.
- * @param {Object} body - Dados do formulário (req.body).
- * @returns {Object} - Objeto item normalizado.
- */
+function isValidUuid(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ''));
+}
+
+function parsePrice(value) {
+  if (value === '' || value === undefined || value === null) {
+    return null;
+  }
+
+  return Number(String(value).replace(',', '.'));
+}
+
+// Constrói o objeto item a partir do corpo da requisição.
 function buildItemFromRequest(body) {
   return {
-    name: (body.name || '').trim(),
-    type: body.type,
-    category: (body.category || '').trim(),
-    description: (body.description || '').trim(),
-    price: body.price === '' || body.price === undefined ? null : Number(body.price),
-    image_url: (body.image_url || '').trim() || null,
-    status: body.status
+    name: String(body.name || '').trim(),
+    type: String(body.type || '').trim(),
+    category: String(body.category || '').trim(),
+    description: String(body.description || '').trim(),
+    price: parsePrice(body.price),
+    image_url: String(body.image_url || '').trim() || null,
+    status: String(body.status || 'Ativo').trim()
   };
 }
 
-/**
- * Valida os dados de um item antes de inserir/atualizar no banco.
- * Retorna objeto com erros por campo (vazio se validação passar).
- * @param {Object} item - Objeto item a validar.
- * @returns {Object} - Objeto com erros de validação por campo.
- */
+// Valida os dados enviados pelo formulário de item.
 function validateItem(item) {
   const errors = {};
 
@@ -64,10 +66,14 @@ function validateItem(item) {
   if (item.image_url) {
     try {
       if (!item.image_url.startsWith('/')) {
-        new URL(item.image_url); // Verifica se é uma URL externa válida.
+        const imageUrl = new URL(item.image_url);
+
+        if (!['http:', 'https:'].includes(imageUrl.protocol)) {
+          throw new Error('Protocolo inválido');
+        }
       }
     } catch (error) {
-      errors.image_url = 'Informe uma URL válida ou um caminho local iniciado com /.';
+      errors.image_url = 'Informe uma URL http(s) válida ou um caminho local iniciado com /.';
     }
   }
 
@@ -113,7 +119,10 @@ function createForm(req, res) {
     pageTitle: 'Novo item',
     layout: 'layouts/admin',
     mode: 'create',
-    item: {},
+    item: {
+      type: 'Produto',
+      status: 'Ativo'
+    },
     errors: {}
   });
 }
@@ -160,6 +169,11 @@ async function store(req, res) {
  * Busca o item no banco e valida se existe.
  */
 async function editForm(req, res) {
+  if (!isValidUuid(req.params.id)) {
+    req.flash('error', 'Item inválido.');
+    return res.redirect('/admin/items');
+  }
+
   try {
     const item = await ProductModel.findById(req.params.id);
 
@@ -187,6 +201,11 @@ async function editForm(req, res) {
  * Valida dados, trata erros e atualiza no banco se tudo estiver ok.
  */
 async function update(req, res) {
+  if (!isValidUuid(req.params.id)) {
+    req.flash('error', 'Item inválido.');
+    return res.redirect('/admin/items');
+  }
+
   const item = buildItemFromRequest(req.body);
   const errors = validateItem(item);
 
@@ -206,7 +225,13 @@ async function update(req, res) {
 
   try {
     // Atualiza item existente no banco.
-    await ProductModel.update(req.params.id, item);
+    const updatedItem = await ProductModel.update(req.params.id, item);
+
+    if (!updatedItem) {
+      req.flash('error', 'Item não encontrado.');
+      return res.redirect('/admin/items');
+    }
+
     req.flash('success', 'Item atualizado com sucesso.');
     return res.redirect('/admin/items');
   } catch (error) {
@@ -230,9 +255,18 @@ async function update(req, res) {
  * Trata erros e redireciona para listagem com mensagem de feedback.
  */
 async function remove(req, res) {
+  if (!isValidUuid(req.params.id)) {
+    req.flash('error', 'Item inválido.');
+    return res.redirect('/admin/items');
+  }
+
   try {
-    await ProductModel.delete(req.params.id);
-    req.flash('success', 'Item excluído com sucesso.');
+    const wasDeleted = await ProductModel.delete(req.params.id);
+
+    req.flash(
+      wasDeleted ? 'success' : 'error',
+      wasDeleted ? 'Item excluído com sucesso.' : 'Item não encontrado.'
+    );
   } catch (error) {
     req.flash('error', 'Não foi possível excluir o item.');
   }

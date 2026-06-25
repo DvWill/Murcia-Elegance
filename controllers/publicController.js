@@ -6,22 +6,12 @@
 const ProductModel = require('../models/ProductModel');
 const storeInfo = require('../config/store');
 
-/**
- * Função auxiliar: Gera mensagem amigável quando o banco está indisponível.
- * @param {Error} error - Erro capturado da operação do banco.
- * @returns {string|null} - Mensagem de erro ou null se não houver erro.
- */
 function getDatabaseNotice(error) {
   if (!error) return null;
   return 'Banco de dados ainda não configurado ou indisponível. Siga o README para criar as tabelas e executar o seed.';
 }
 
-/**
- * Valida os campos do formulário de contato.
- * Verifica nome (mín. 3 chars), email (formato válido), telefone (mín. 8 chars) e mensagem (mín. 10 chars).
- * @param {Object} fields - Objeto com os campos do formulário.
- * @returns {Object} - Objeto com erros de validação por campo.
- */
+// Valida os campos do formulário de contato.
 function validateContact(fields) {
   const errors = {};
 
@@ -66,9 +56,8 @@ async function home(req, res) {
   });
 }
 
-/**
- * Renderiza a página institucional "Sobre a empresa".
- */
+function about(req, res) {
+  // Renderiza a página institucional Sobre.
   res.render('public/about', {
     pageTitle: 'Sobre'
   });
@@ -104,9 +93,7 @@ async function catalog(req, res) {
   });
 }
 
-/**
- * Renderiza o formulário de contato vazio para o usuário preencher.
- */
+function contact(req, res) {
   res.render('public/contact', {
     pageTitle: 'Contato',
     contactInfo: storeInfo,
@@ -122,10 +109,10 @@ async function catalog(req, res) {
 function sendContact(req, res) {
   // Coleta dados do formulário de contato.
   const formData = {
-    name: req.body.name || '',
-    email: req.body.email || '',
-    phone: req.body.phone || '',
-    message: req.body.message || ''
+    name: String(req.body.name || ''),
+    email: String(req.body.email || ''),
+    phone: String(req.body.phone || ''),
+    message: String(req.body.message || '')
   };
   
   // Valida os dados preenchidos.
