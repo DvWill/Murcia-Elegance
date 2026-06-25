@@ -1,4 +1,9 @@
-// Controller da área administrativa que trata a página inicial do admin.
+/**
+ * CONTROLLER DO DASHBOARD ADMIN
+ *
+ * Monta a página inicial do painel administrativo com estatísticas rápidas e
+ * os últimos produtos/serviços cadastrados.
+ */
 const ProductModel = require('../models/ProductModel');
 
 async function dashboard(req, res) {

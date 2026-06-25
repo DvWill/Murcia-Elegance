@@ -1,3 +1,5 @@
+# Configuração opcional de deploy no Render.
+# O projeto principal também possui vercel.json para deploy na Vercel.
 services:
   - type: web
     name: manvielle-elegance

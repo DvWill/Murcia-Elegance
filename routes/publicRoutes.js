@@ -1,4 +1,9 @@
-// Rotas públicas do site para visitantes.
+/**
+ * ROTAS PÚBLICAS
+ *
+ * Liga as URLs abertas para visitantes aos controllers responsáveis por
+ * renderizar home, sobre, catálogo e contato.
+ */
 const express = require('express');
 const publicController = require('../controllers/publicController');
 

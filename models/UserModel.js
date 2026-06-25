@@ -7,6 +7,7 @@
 const database = require('../config/database');
 
 class UserModel {
+  // Busca o administrador pelo email e inclui o hash da senha para validação no login.
   static async findByEmail(email) {
     const result = await database.query(
       `
@@ -20,6 +21,7 @@ class UserModel {
     return result.rows[0] || null;
   }
 
+  // Busca dados públicos do usuário pelo ID sem retornar a senha.
   static async findById(id) {
     const result = await database.query(
       `
@@ -33,6 +35,7 @@ class UserModel {
     return result.rows[0] || null;
   }
 
+  // Cria um novo usuário administrativo com email normalizado.
   static async create(user) {
     const result = await database.query(
       `

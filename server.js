@@ -1,3 +1,10 @@
+/**
+ * ARQUIVO PRINCIPAL DA APLICAÇÃO
+ *
+ * Configura o servidor Express, o mecanismo de views EJS, arquivos estáticos,
+ * sessão, flash messages, variáveis globais das views e rotas públicas/admin.
+ */
+
 // Carrega variáveis de ambiente do arquivo .env para uso no servidor.
 require('dotenv').config();
 

@@ -25,6 +25,7 @@ function normalizeLimit(limit) {
 }
 
 class ProductModel {
+  // Lista itens do catálogo com filtros opcionais de busca, tipo, status e limite.
   static async findAll(filters = {}) {
     const search = normalizeSearchTerm(filters.search);
     const type = filters.type && VALID_TYPES.includes(filters.type) ? filters.type : null;
@@ -64,6 +65,7 @@ class ProductModel {
     return result.rows;
   }
 
+  // Busca um único item pelo ID para preencher formulário de edição.
   static async findById(id) {
     const result = await database.query(
       `
@@ -77,6 +79,7 @@ class ProductModel {
     return result.rows[0] || null;
   }
 
+  // Insere um novo produto/serviço no banco.
   static async create(item) {
     const result = await database.query(
       `
@@ -90,6 +93,7 @@ class ProductModel {
     return result.rows[0];
   }
 
+  // Atualiza um produto/serviço existente e devolve null se o ID não existir.
   static async update(id, item) {
     const result = await database.query(
       `
@@ -112,11 +116,13 @@ class ProductModel {
     return result.rows[0] || null;
   }
 
+  // Remove um produto/serviço e informa se alguma linha foi realmente apagada.
   static async delete(id) {
     const result = await database.query('delete from items where id = $1', [id]);
     return result.rowCount > 0;
   }
 
+  // Calcula números usados nos cards do dashboard administrativo.
   static async getStats() {
     const result = await database.query(`
       select

@@ -5,11 +5,7 @@
 
 const ProductModel = require('../models/ProductModel');
 const storeInfo = require('../config/store');
-
-function getDatabaseNotice(error) {
-  if (!error) return null;
-  return 'Banco de dados ainda não configurado ou indisponível. Siga o README para criar as tabelas e executar o seed.';
-}
+const defaultItems = require('../data/defaultItems');
 
 // Valida os campos do formulário de contato.
 function validateContact(fields) {
@@ -43,8 +39,8 @@ async function home(req, res) {
     // Busca produtos e serviços ativos, limitado a 4 para destaque na home.
     featuredItems = await ProductModel.findAll({ status: 'Ativo', limit: 4 });
   } catch (error) {
-    // Se houver erro, mostra aviso amigável ao usuário.
-    dbNotice = getDatabaseNotice(error);
+    // Se o banco falhar, mantém a vitrine pública com o catálogo padrão.
+    featuredItems = defaultItems.filter((item) => item.status === 'Ativo').slice(0, 4);
   }
 
   // Renderiza a página inicial com itens destacados e informações da loja.
@@ -80,8 +76,18 @@ async function catalog(req, res) {
     // Busca itens aplicando filtros de busca e tipo.
     items = await ProductModel.findAll(filters);
   } catch (error) {
-    // Se houver erro, mostra aviso amigável ao usuário.
-    dbNotice = getDatabaseNotice(error);
+    // Se o banco falhar, usa os itens locais para o catálogo continuar visível aos clientes.
+    const search = String(filters.search || '').trim().toLowerCase();
+
+    items = defaultItems.filter((item) => {
+      const matchesSearch = !search
+        || item.name.toLowerCase().includes(search)
+        || item.category.toLowerCase().includes(search)
+        || item.type.toLowerCase().includes(search);
+      const matchesType = !filters.type || item.type === filters.type;
+
+      return matchesSearch && matchesType;
+    });
   }
 
   // Renderiza a página com itens filtrados.

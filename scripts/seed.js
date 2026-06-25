@@ -11,91 +11,13 @@ require('dotenv').config();
 
 const bcrypt = require('bcryptjs');
 const database = require('../config/database');
+const defaultItems = require('../data/defaultItems');
 
 // Verifica se DATABASE_URL está configurada.
 if (!process.env.DATABASE_URL) {
   console.error('Configure DATABASE_URL no arquivo .env antes de executar o seed.');
   process.exit(1);
 }
-
-/**
- * Array com itens de exemplo (produtos e serviços) da papelaria.
- * Cada item possui nome, tipo, categoria, descrição, preço e URL da imagem.
- */
-const sampleItems = [
-  {
-    name: 'Convite de Casamento em Acetato',
-    type: 'Produto',
-    category: 'Convites',
-    description: 'Convite elegante com sobreposição em acetato, papel especial e acabamento em dourado suave.',
-    price: 32.9,
-    image_url: '/images/products-real/convite-acetato.jpg',
-    status: 'Ativo'
-  },
-  {
-    name: 'Caixa para Padrinhos',
-    type: 'Produto',
-    category: 'Presentes',
-    description: 'Caixa personalizada para convite de padrinhos com identidade visual do casamento.',
-    price: 89.9,
-    image_url: '/images/products-real/caixa-padrinhos.jpg',
-    status: 'Ativo'
-  },
-  {
-    name: 'Manual de Madrinhas',
-    type: 'Produto',
-    category: 'Casamento',
-    description: 'Manual impresso com paleta, orientações e detalhes especiais para madrinhas.',
-    price: 24.9,
-    image_url: '/images/products-real/manual-madrinhas.jpg',
-    status: 'Ativo'
-  },
-  {
-    name: 'Lembrança Personalizada',
-    type: 'Produto',
-    category: 'Lembranças',
-    description: 'Lembrança sob medida com tag, embalagem e acabamento alinhados ao evento.',
-    price: 18.5,
-    image_url: '/images/products-real/lembranca-personalizada.jpg',
-    status: 'Ativo'
-  },
-  {
-    name: 'Identidade Visual para Evento',
-    type: 'Serviço',
-    category: 'Design',
-    description: 'Criação de monograma, paleta, aplicações e guia visual para eventos especiais.',
-    price: 450,
-    image_url: '/images/products-real/identidade-visual-evento.jpg',
-    status: 'Ativo'
-  },
-  {
-    name: 'Menu de Casamento',
-    type: 'Produto',
-    category: 'Mesa posta',
-    description: 'Menu impresso em papel premium para compor a mesa dos convidados.',
-    price: 14.9,
-    image_url: '/images/products-real/menu-casamento.jpg',
-    status: 'Ativo'
-  },
-  {
-    name: 'Tags Personalizadas',
-    type: 'Produto',
-    category: 'Acabamentos',
-    description: 'Tags para lembranças, caixas e embalagens com impressão de alta qualidade.',
-    price: 3.5,
-    image_url: '/images/products-real/tags-personalizadas.jpg',
-    status: 'Ativo'
-  },
-  {
-    name: 'Papelaria Premium para 15 anos',
-    type: 'Serviço',
-    category: '15 anos',
-    description: 'Projeto completo de papelaria para festa de debutante, da identidade ao kit final.',
-    price: 620,
-    image_url: '/images/products-real/papelaria-15-anos.jpg',
-    status: 'Ativo'
-  }
-];
 
 async function seedAdmin() {
   // Define credenciais padrão do administrador (podem ser sobrescritas por .env).
@@ -131,8 +53,8 @@ async function seedItems() {
   let inserted = 0;
   let updated = 0;
 
-  // Itera sobre todos os itens de exemplo.
-  for (const item of sampleItems) {
+  // Itera sobre todos os itens padrão compartilhados com a inicialização automática.
+  for (const item of defaultItems) {
     // Verifica se item com esse nome já existe.
     const existingResult = await database.query(
       'select id from public.items where name = $1 limit 1',

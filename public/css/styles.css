@@ -1,3 +1,10 @@
+/*
+ * ESTILOS GERAIS DO SITE
+ *
+ * Este arquivo concentra a identidade visual, responsividade, telas públicas,
+ * painel administrativo, cards do catálogo, formulários e animações.
+ */
+
 :root {
   color-scheme: light;
   --bg: #fbfaf7;
@@ -1290,13 +1297,14 @@ textarea:focus {
   margin-top: 1.2rem;
 }
 
-.reveal-ready {
+html.js-reveal-enabled .reveal-ready {
   filter: blur(3px);
   opacity: 0;
   transform: translateY(24px) scale(0.992);
   transition: filter 760ms var(--ease-apple), opacity 760ms var(--ease-apple), transform 760ms var(--ease-apple);
 }
 
+html.js-reveal-enabled .reveal-in,
 .reveal-in {
   filter: blur(0);
   opacity: 1;
@@ -1707,7 +1715,9 @@ textarea:focus {
     transition-duration: 0.001ms !important;
   }
 
+  html.js-reveal-enabled .reveal-ready,
   .reveal-ready {
+    filter: none;
     opacity: 1;
     transform: none;
   }

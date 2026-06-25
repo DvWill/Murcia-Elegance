@@ -95,6 +95,31 @@ manvielle-elegance/
 `-- server.js
 ```
 
+## Mapa comentado dos arquivos
+
+- `server.js`: inicia o Express, configura EJS, middlewares, sessão, rotas públicas/admin e tratamento de erros.
+- `config/database.js`: cria a conexão com PostgreSQL, inicializa tabelas, usuário admin e itens padrão no deploy.
+- `config/session.js`: configura cookie de sessão e armazenamento em PostgreSQL quando há banco disponível.
+- `config/store.js`: centraliza nome da loja, telefone, WhatsApp, email, endereço e Instagram.
+- `controllers/`: recebe requisições, valida dados, chama os Models e escolhe qual View renderizar.
+- `models/`: concentra as queries SQL de usuários e produtos.
+- `routes/`: conecta URLs aos controllers correspondentes.
+- `middlewares/authMiddleware.js`: protege rotas administrativas e redireciona usuários conforme login.
+- `views/layouts/`: estruturas HTML base das áreas pública, login e admin.
+- `views/public/`: páginas abertas para visitantes.
+- `views/admin/`: dashboard, listagem e formulário de produtos/serviços.
+- `views/partials/`: trechos reutilizáveis como menu, cards e mensagens flash.
+- `public/css/styles.css`: identidade visual, responsividade, catálogo, formulários, admin e animações.
+- `public/js/main.js`: interações do navegador, menu mobile, tema, confirmação de exclusão e animações.
+- `data/defaultItems.js`: catálogo padrão usado no seed, na inicialização automática e no fallback público.
+- `scripts/schema.js`: aplica `database/schema.sql` no banco configurado.
+- `scripts/seed.js`: cria/atualiza admin e itens iniciais manualmente.
+- `scripts/check-product-images.js`: verifica se as imagens reais dos produtos existem.
+- `database/schema.sql`: estrutura SQL das tabelas, índices e trigger de atualização.
+- `vercel.json`: roteia todas as requisições da Vercel para o Express em `server.js`.
+- `render.yaml`: configuração alternativa para deploy no Render.
+- `package.json`: scripts npm, dependências e versão mínima do Node.
+
 ## Como rodar localmente
 
 1. Instale as dependências:
@@ -267,7 +292,7 @@ ADMIN_PASSWORD=troque-esta-senha
 
 5. Faça o deploy.
 
-Na primeira requisição com `DATABASE_URL`, o sistema aplica `database/schema.sql`, cria as tabelas que faltarem e garante o administrador inicial. Se preferir fazer isso manualmente, execute `npm run db:schema` e `npm run seed` apontando para o mesmo banco.
+Na primeira requisição com `DATABASE_URL`, o sistema aplica `database/schema.sql`, cria as tabelas que faltarem e garante o administrador inicial e os itens padrão do catálogo. Se preferir fazer isso manualmente, execute `npm run db:schema` e `npm run seed` apontando para o mesmo banco.
 
 ### Deploy no Render
 

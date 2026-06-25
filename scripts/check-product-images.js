@@ -1,3 +1,9 @@
+/**
+ * SCRIPT DE CONFERÊNCIA DE IMAGENS
+ *
+ * Verifica se todos os produtos padrão possuem uma imagem real dentro de
+ * public/images/products-real. Ajuda a evitar cards com imagem quebrada.
+ */
 const fs = require('fs');
 const path = require('path');
 const { productImageCandidates } = require('../utils/productImages');

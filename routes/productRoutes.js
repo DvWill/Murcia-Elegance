@@ -1,4 +1,9 @@
-// Rotas de gerenciamento de produtos e serviços no admin.
+/**
+ * ROTAS DE PRODUTOS
+ *
+ * Agrupa as rotas CRUD de produtos e serviços. Este arquivo existe como
+ * módulo reutilizável, embora o painel use hoje o mapeamento em adminRoutes.
+ */
 const express = require('express');
 const productController = require('../controllers/productController');
 

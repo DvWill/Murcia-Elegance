@@ -1,4 +1,9 @@
-// Rotas de autenticação da aplicação.
+/**
+ * ROTAS DE AUTENTICAÇÃO
+ *
+ * Define entrada e saída do painel administrativo:
+ * login, envio de credenciais e logout.
+ */
 const express = require('express');
 const authController = require('../controllers/authController');
 const { redirectIfAuthenticated } = require('../middlewares/authMiddleware');

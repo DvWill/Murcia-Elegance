@@ -155,24 +155,40 @@ const revealElements = document.querySelectorAll(
   '.section, .item-card, .service-card, .values-grid article, .feature-list div, .stat-card, .admin-section'
 );
 
+document.documentElement.classList.add('js-reveal-enabled');
+
+const revealElement = (element) => {
+  element.classList.add('reveal-in');
+};
+
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        entry.target.classList.add('reveal-in');
+        revealElement(entry.target);
         observer.unobserve(entry.target);
       }
     });
   }, {
-    threshold: 0.12
+    rootMargin: '0px 0px -8% 0px',
+    threshold: 0.04
   });
 
   revealElements.forEach((element) => {
     element.classList.add('reveal-ready');
     observer.observe(element);
   });
+
+  window.setTimeout(() => {
+    revealElements.forEach((element) => {
+      if (!element.classList.contains('reveal-in')) {
+        revealElement(element);
+        observer.unobserve(element);
+      }
+    });
+  }, 1400);
 } else {
   revealElements.forEach((element) => {
-    element.classList.add('reveal-in');
+    revealElement(element);
   });
 }

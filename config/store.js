@@ -1,4 +1,9 @@
-// Configurações de contato e identidade da loja usadas em toda a aplicação.
+/**
+ * DADOS DA LOJA
+ *
+ * Mantém nome, contato e links oficiais em um único lugar para que layouts,
+ * páginas públicas e mensagens de WhatsApp usem sempre a mesma informação.
+ */
 const whatsappNumber = process.env.STORE_WHATSAPP_NUMBER || '5561995478540';
 
 const storeInfo = {

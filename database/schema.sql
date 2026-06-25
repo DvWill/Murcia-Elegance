@@ -1,8 +1,10 @@
 -- Manvielle Elegance
 -- Execute este script no console SQL do Neon antes de rodar npm run seed.
+-- Este arquivo cria as tabelas usadas pelo login administrativo e pelo catálogo.
 
 create extension if not exists "pgcrypto";
 
+-- Tabela de administradores que podem acessar /admin.
 create table if not exists public.users (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -11,6 +13,7 @@ create table if not exists public.users (
   created_at timestamptz not null default now()
 );
 
+-- Tabela de produtos e serviços exibidos no catálogo público e editados no admin.
 create table if not exists public.items (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -24,11 +27,13 @@ create table if not exists public.items (
   updated_at timestamptz not null default now()
 );
 
+-- Índices para acelerar filtros e ordenação do catálogo.
 create index if not exists idx_items_type on public.items(type);
 create index if not exists idx_items_category on public.items(category);
 create index if not exists idx_items_status on public.items(status);
 create index if not exists idx_items_created_at on public.items(created_at desc);
 
+-- Função e trigger que atualizam updated_at automaticamente a cada edição.
 create or replace function public.set_updated_at()
 returns trigger as $$
 begin

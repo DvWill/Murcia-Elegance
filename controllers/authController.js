@@ -1,4 +1,9 @@
-// Controller responsável por exibir a tela de login e autenticar usuários.
+/**
+ * CONTROLLER DE AUTENTICAÇÃO
+ *
+ * Exibe a tela de login, valida email/senha do administrador e controla o
+ * encerramento da sessão.
+ */
 const bcrypt = require('bcryptjs');
 const UserModel = require('../models/UserModel');
 
