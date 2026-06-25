@@ -1,10 +1,21 @@
-// Controller que gerencia as ações de listagem, criação, edição e exclusão de itens.
+/**
+ * CONTROLLER DE PRODUTOS/SERVIÇOS
+ * Gerencia todas as ações de CRUD (Create, Read, Update, Delete) de itens no painel admin.
+ * Responsável por: listar, criar, editar e deletar produtos e serviços.
+ */
+
 const ProductModel = require('../models/ProductModel');
 
+// Constantes para validação de tipo e status de item.
 const VALID_TYPES = ['Produto', 'Serviço']; // Tipos válidos de item.
 const VALID_STATUS = ['Ativo', 'Inativo']; // Status válidos para exibir ou ocultar um item.
 
-// Constrói o objeto item a partir do corpo da requisição.
+/**
+ * Constrói o objeto item a partir dos dados do formulário.
+ * Faz trim, converte preço para número, trata URLs vazias como null.
+ * @param {Object} body - Dados do formulário (req.body).
+ * @returns {Object} - Objeto item normalizado.
+ */
 function buildItemFromRequest(body) {
   return {
     name: (body.name || '').trim(),
@@ -17,7 +28,12 @@ function buildItemFromRequest(body) {
   };
 }
 
-// Valida os dados enviados pelo formulário de item.
+/**
+ * Valida os dados de um item antes de inserir/atualizar no banco.
+ * Retorna objeto com erros por campo (vazio se validação passar).
+ * @param {Object} item - Objeto item a validar.
+ * @returns {Object} - Objeto com erros de validação por campo.
+ */
 function validateItem(item) {
   const errors = {};
 
@@ -58,6 +74,10 @@ function validateItem(item) {
   return errors;
 }
 
+/**
+ * LIST - Renderiza a página de listagem de produtos com filtros.
+ * Permite filtro por busca de texto e tipo (Produto/Serviço).
+ */
 async function index(req, res) {
   const filters = {
     search: req.query.search || '',
@@ -85,8 +105,10 @@ async function index(req, res) {
   }
 }
 
+/**
+ * CREATE FORM - Renderiza o formulário vazio para criar um novo item.
+ */
 function createForm(req, res) {
-  // Exibe o formulário para criar um novo item.
   res.render('admin/item-form', {
     pageTitle: 'Novo item',
     layout: 'layouts/admin',
@@ -96,10 +118,15 @@ function createForm(req, res) {
   });
 }
 
+/**
+ * CREATE (STORE) - Processa o envio do formulário de novo item.
+ * Valida dados, trata erros e insere no banco se tudo estiver ok.
+ */
 async function store(req, res) {
   const item = buildItemFromRequest(req.body);
   const errors = validateItem(item);
 
+  // Se houver erros de validação, retorna o formulário com mensagens de erro.
   if (Object.keys(errors).length > 0) {
     return res.status(422).render('admin/item-form', {
       pageTitle: 'Novo item',
@@ -116,6 +143,7 @@ async function store(req, res) {
     req.flash('success', 'Item cadastrado com sucesso.');
     return res.redirect('/admin/items');
   } catch (error) {
+    // Se houver erro no banco, mostra mensagem amigável.
     errors.general = 'Não foi possível cadastrar o item. Confira a conexão com o Neon PostgreSQL.';
     return res.status(500).render('admin/item-form', {
       pageTitle: 'Novo item',
@@ -127,10 +155,15 @@ async function store(req, res) {
   }
 }
 
+/**
+ * EDIT FORM - Renderiza o formulário preenchido com dados do item para edição.
+ * Busca o item no banco e valida se existe.
+ */
 async function editForm(req, res) {
   try {
     const item = await ProductModel.findById(req.params.id);
 
+    // Se item não existe, mostra erro e redireciona.
     if (!item) {
       req.flash('error', 'Item não encontrado.');
       return res.redirect('/admin/items');
@@ -149,10 +182,15 @@ async function editForm(req, res) {
   }
 }
 
+/**
+ * UPDATE - Processa o envio do formulário de edição de item.
+ * Valida dados, trata erros e atualiza no banco se tudo estiver ok.
+ */
 async function update(req, res) {
   const item = buildItemFromRequest(req.body);
   const errors = validateItem(item);
 
+  // Se houver erros de validação, retorna o formulário com mensagens de erro.
   if (Object.keys(errors).length > 0) {
     return res.status(422).render('admin/item-form', {
       pageTitle: 'Editar item',
@@ -172,6 +210,7 @@ async function update(req, res) {
     req.flash('success', 'Item atualizado com sucesso.');
     return res.redirect('/admin/items');
   } catch (error) {
+    // Se houver erro no banco, mostra mensagem amigável.
     errors.general = 'Não foi possível atualizar o item.';
     return res.status(500).render('admin/item-form', {
       pageTitle: 'Editar item',
@@ -186,6 +225,10 @@ async function update(req, res) {
   }
 }
 
+/**
+ * DELETE (REMOVE) - Exclui um item do banco.
+ * Trata erros e redireciona para listagem com mensagem de feedback.
+ */
 async function remove(req, res) {
   try {
     await ProductModel.delete(req.params.id);

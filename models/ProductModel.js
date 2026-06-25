@@ -1,11 +1,23 @@
-// Modelo de dados para gerenciar operações de CRUD sobre a tabela items.
+/**
+ * MODEL DE PRODUTOS/ITENS
+ * Gerencia operações de CRUD (Create, Read, Update, Delete) na tabela 'items' do banco.
+ * Oferece métodos para buscar, criar, editar e deletar produtos e serviços.
+ */
+
 const database = require('../config/database');
 
+// Constantes para validação de tipo e status de item.
 const VALID_TYPES = ['Produto', 'Serviço'];
 const VALID_STATUS = ['Ativo', 'Inativo'];
 
+/**
+ * Função auxiliar: Normaliza termos de busca removendo caracteres perigosos.
+ * Remove espaços em branco e caracteres especiais que podem causar problemas em queries SQL.
+ * @param {string} term - Termo a normalizar.
+ * @returns {string} - Termo normalizado.
+ */
 function normalizeSearchTerm(term = '') {
-  return String(term).trim().replace(/[,%]/g, ''); // Remove caracteres problemáticos para a busca.
+  return String(term).trim().replace(/[,%]/g, '');
 }
 
 class ProductModel {

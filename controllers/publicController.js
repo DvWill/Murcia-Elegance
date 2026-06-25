@@ -1,13 +1,27 @@
-// Controller das páginas públicas do site: home, catálogo, contato e sobre.
+/**
+ * CONTROLLER DAS PÁGINAS PÚBLICAS
+ * Responsável por renderizar as páginas visíveis para visitantes: home, catálogo, sobre e contato.
+ */
+
 const ProductModel = require('../models/ProductModel');
 const storeInfo = require('../config/store');
 
+/**
+ * Função auxiliar: Gera mensagem amigável quando o banco está indisponível.
+ * @param {Error} error - Erro capturado da operação do banco.
+ * @returns {string|null} - Mensagem de erro ou null se não houver erro.
+ */
 function getDatabaseNotice(error) {
   if (!error) return null;
   return 'Banco de dados ainda não configurado ou indisponível. Siga o README para criar as tabelas e executar o seed.';
 }
 
-// Valida os campos do formulário de contato.
+/**
+ * Valida os campos do formulário de contato.
+ * Verifica nome (mín. 3 chars), email (formato válido), telefone (mín. 8 chars) e mensagem (mín. 10 chars).
+ * @param {Object} fields - Objeto com os campos do formulário.
+ * @returns {Object} - Objeto com erros de validação por campo.
+ */
 function validateContact(fields) {
   const errors = {};
 
@@ -31,15 +45,19 @@ function validateContact(fields) {
 }
 
 async function home(req, res) {
+  // Variáveis para armazenar itens em destaque e avisos de erro.
   let featuredItems = [];
   let dbNotice = null;
 
   try {
+    // Busca produtos e serviços ativos, limitado a 4 para destaque na home.
     featuredItems = await ProductModel.findAll({ status: 'Ativo', limit: 4 });
   } catch (error) {
+    // Se houver erro, mostra aviso amigável ao usuário.
     dbNotice = getDatabaseNotice(error);
   }
 
+  // Renderiza a página inicial com itens destacados e informações da loja.
   res.render('public/home', {
     pageTitle: 'Início',
     featuredItems,
@@ -48,14 +66,20 @@ async function home(req, res) {
   });
 }
 
-function about(req, res) {
-  // Renderiza a página institucional Sobre.
+/**
+ * Renderiza a página institucional "Sobre a empresa".
+ */
   res.render('public/about', {
     pageTitle: 'Sobre'
   });
 }
 
+/**
+ * Renderiza a página de catálogo com filtros.
+ * Permite busca por texto e filtro por tipo (Produto ou Serviço).
+ */
 async function catalog(req, res) {
+  // Coleta filtros da query string: termo de busca e tipo (Produto/Serviço).
   const filters = {
     search: req.query.search || '',
     type: req.query.type || ''
@@ -64,11 +88,14 @@ async function catalog(req, res) {
   let dbNotice = null;
 
   try {
+    // Busca itens aplicando filtros de busca e tipo.
     items = await ProductModel.findAll(filters);
   } catch (error) {
+    // Se houver erro, mostra aviso amigável ao usuário.
     dbNotice = getDatabaseNotice(error);
   }
 
+  // Renderiza a página com itens filtrados.
   res.render('public/catalog', {
     pageTitle: 'Produtos e Serviços',
     items,
@@ -77,7 +104,9 @@ async function catalog(req, res) {
   });
 }
 
-function contact(req, res) {
+/**
+ * Renderiza o formulário de contato vazio para o usuário preencher.
+ */
   res.render('public/contact', {
     pageTitle: 'Contato',
     contactInfo: storeInfo,
@@ -86,15 +115,23 @@ function contact(req, res) {
   });
 }
 
+/**
+ * Processa o envio do formulário de contato.
+ * Valida dados, mostra erros se houver, ou simula envio e redireciona com mensagem de sucesso.
+ */
 function sendContact(req, res) {
+  // Coleta dados do formulário de contato.
   const formData = {
     name: req.body.name || '',
     email: req.body.email || '',
     phone: req.body.phone || '',
     message: req.body.message || ''
   };
+  
+  // Valida os dados preenchidos.
   const errors = validateContact(formData);
 
+  // Se houver erros de validação, retorna o formulário com mensagens de erro.
   if (Object.keys(errors).length > 0) {
     return res.status(422).render('public/contact', {
       pageTitle: 'Contato',
@@ -104,7 +141,7 @@ function sendContact(req, res) {
     });
   }
 
-  // Simula envio de mensagem e retorna feedback ao usuário.
+  // Simula envio de mensagem (em uma implementação real, enviaria por email ou banco de dados).
   req.flash('success', 'Mensagem recebida com sucesso. Em breve entraremos em contato.');
   return res.redirect('/contato');
 }

@@ -12,7 +12,6 @@ const sessionConfig = require('./config/session');
 const publicRoutes = require('./routes/publicRoutes');
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
-const productRoutes = require('./routes/productRoutes');
 const { ensureAuthenticated } = require('./middlewares/authMiddleware');
 const { resolveProductImageUrl } = require('./utils/productImages');
 const storeInfo = require('./config/store');
@@ -81,8 +80,7 @@ app.use((req, res, next) => {
 // Rotas públicas e administrativas.
 app.use('/', publicRoutes); // Rotas públicas do site.
 app.use('/', authRoutes); // Rotas de autenticação.
-app.use('/admin', ensureAuthenticated, adminRoutes); // Rotas administrativas protegidas.
-app.use('/admin/items', ensureAuthenticated, productRoutes); // Rotas de gerenciamento de produtos.
+app.use('/admin', ensureAuthenticated, adminRoutes); // Rotas administrativas protegidas (inclui gerenciamento de produtos).
 
 // Tratamento de rota não encontrada (404).
 app.use((req, res) => {
