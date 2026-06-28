@@ -331,4 +331,4 @@ deploy: configuração para publicação gratuita
 
 ## Autor
 
-Desenvolvido por **Seu nome** para projeto final acadêmico.
+Desenvolvido por **William Murcia** para projeto final acadêmico.
