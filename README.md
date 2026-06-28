@@ -328,21 +328,6 @@ deploy: configuração para publicação gratuita
 - [x] Responsividade
 - [x] Deploy gratuito
 
-## Qualidade técnica
-
-- Rotas separadas dos controllers.
-- Controllers com try/catch e validação backend.
-- Models isolando acesso ao Neon PostgreSQL.
-- Senha criptografada com bcrypt.
-- Rotas administrativas protegidas por middleware.
-- Variáveis sensíveis fora do código.
-- Views EJS com layouts e partials reutilizáveis.
-- CSS próprio sem dependência de Bootstrap.
-- Assets visuais próprios para todos os produtos do catálogo inicial.
-
-## Créditos visuais
-
-As fotos do catálogo foram fornecidas pelo autor do projeto e organizadas como assets locais em `public/images/products-real/`.
 
 ## Autor
 
